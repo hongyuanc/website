@@ -1,11 +1,13 @@
-.project-illustration {
+.project-illustration,
+.project-computer {
   --accent: #c65b29;
   --pencil: #aeada6;
   --edge: #e9e7df;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .project-illustration .trace {
+  .project-illustration .trace,
+  .project-computer .trace {
     animation: trace-line 500ms ease-in-out backwards;
   }
 }

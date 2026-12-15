@@ -1,7 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useRef } from 'react';
 import ProjectIllustration from './ProjectIllustration';
-import useProjectIllustration from './useProjectIllustration';
 
 const PROJECTS = [
   {
@@ -67,9 +66,9 @@ function Intro() {
   );
 }
 
-function ProjectLink({ project, illustrated }) {
+function ProjectLink({ project }) {
   return (
-    <li className="project-item" data-illustration={project.illustration} data-illustrated={illustrated}>
+    <li className="project-item" data-illustration={project.illustration}>
       <article>
         <ExternalLink className="project-link" href={project.href}>
           <h3>
@@ -85,21 +84,16 @@ function ProjectLink({ project, illustrated }) {
 
 function Projects() {
   const listRef = useRef(null);
-  const { drawing, leaving } = useProjectIllustration(listRef);
 
   return (
     <section className="projects-section" aria-labelledby="projects-title">
       <div className="projects-heading">
         <h2 id="projects-title">some projects</h2>
-        <ProjectIllustration drawing={drawing} leaving={leaving} />
+        <ProjectIllustration listRef={listRef} />
       </div>
       <ul className="project-list" ref={listRef}>
         {PROJECTS.map((project) => (
-          <ProjectLink
-            key={project.title}
-            project={project}
-            illustrated={drawing?.scene === project.illustration}
-          />
+          <ProjectLink key={project.title} project={project} />
         ))}
       </ul>
     </section>
