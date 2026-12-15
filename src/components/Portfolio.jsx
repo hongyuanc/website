@@ -1,24 +1,38 @@
 /* eslint-disable react/prop-types */
+import { useRef } from 'react';
+import ProjectIllustration from './ProjectIllustration';
+import useProjectIllustration from './useProjectIllustration';
+
 const PROJECTS = [
   {
     title: 'athens',
+    illustration: 'athens',
     description: 'an inspectable study workspace built around retrieval and source material.',
     href: 'https://athenslabs.ai',
   },
   {
     title: 'loom',
+    illustration: 'loom',
     description: 'a pipeline for consistent, animation-ready game assets.',
     href: 'https://github.com/hongyuanc/loom',
   },
   {
     title: 'work-stealing task runtime',
+    illustration: 'runtime',
     description: 'a c++ scheduler for exploring locality, contention, and irregular task graphs.',
     href: 'https://github.com/hongyuanc/task-runtime',
   },
   {
     title: 'vectordb',
+    illustration: 'vectordb',
     description: 'graph-based vector search implemented from scratch and exposed as a service.',
     href: 'https://github.com/hongyuanc/vector-db',
+  },
+  {
+    title: 'kubby',
+    illustration: 'kubby',
+    description: 'my first build connecting software and hardware.',
+    href: 'https://usekubby.vercel.app/',
   },
 ];
 
@@ -45,35 +59,47 @@ function Intro() {
       <p>i’m a software engineer working across systems, ml tooling, and game infrastructure.</p>
       <p className="intro-context">
         i recently finished computer science and economics at{' '}
-        <ExternalLink href="https://www.bu.edu/">bu</ExternalLink>, and i’m heading to{' '}
+        <ExternalLink href="https://www.bu.edu/">bu</ExternalLink>, and i’m currently at{' '}
         <ExternalLink href="https://tech.cornell.edu/">cornell tech</ExternalLink> for an meng in computer science.
       </p>
+      <Elsewhere />
     </section>
   );
 }
 
-function ProjectLink({ project }) {
+function ProjectLink({ project, illustrated }) {
   return (
-    <li className="project-item">
+    <li className="project-item" data-illustration={project.illustration} data-illustrated={illustrated}>
       <article>
-        <h3>
-          <ExternalLink className="project-link" href={project.href}>
-            {project.title}
-          </ExternalLink>
-        </h3>
-        <p>{project.description}</p>
+        <ExternalLink className="project-link" href={project.href}>
+          <h3>
+            <span className="project-title">{project.title}</span>
+            <span className="project-arrow" aria-hidden="true">↗</span>
+          </h3>
+          <p>{project.description}</p>
+        </ExternalLink>
       </article>
     </li>
   );
 }
 
 function Projects() {
+  const listRef = useRef(null);
+  const { drawing, leaving } = useProjectIllustration(listRef);
+
   return (
     <section className="projects-section" aria-labelledby="projects-title">
-      <h2 id="projects-title">some projects</h2>
-      <ul className="project-list">
+      <div className="projects-heading">
+        <h2 id="projects-title">some projects</h2>
+        <ProjectIllustration drawing={drawing} leaving={leaving} />
+      </div>
+      <ul className="project-list" ref={listRef}>
         {PROJECTS.map((project) => (
-          <ProjectLink key={project.title} project={project} />
+          <ProjectLink
+            key={project.title}
+            project={project}
+            illustrated={drawing?.scene === project.illustration}
+          />
         ))}
       </ul>
     </section>
@@ -82,8 +108,7 @@ function Projects() {
 
 function Elsewhere() {
   return (
-    <section className="elsewhere-section" aria-labelledby="elsewhere-title">
-      <h2 id="elsewhere-title">elsewhere</h2>
+    <nav className="intro-links" aria-label="elsewhere">
       <ul className="elsewhere-list">
         {ELSEWHERE_LINKS.map((link) => (
           <li key={link.label}>
@@ -95,7 +120,7 @@ function Elsewhere() {
           </li>
         ))}
       </ul>
-    </section>
+    </nav>
   );
 }
 
@@ -114,7 +139,6 @@ function Portfolio() {
       <main id="main-content" className="portfolio-main" tabIndex="-1">
         <Intro />
         <Projects />
-        <Elsewhere />
       </main>
       <Footer />
     </div>

@@ -32,12 +32,12 @@ assert(
 assert(
   component.includes("i recently finished computer science and economics at{' '}")
     && component.includes('<ExternalLink href="https://www.bu.edu/">bu</ExternalLink>')
-    && component.includes("and i’m heading to{' '}")
+    && component.includes("and i’m currently at{' '}")
     && component.includes('<ExternalLink href="https://tech.cornell.edu/">cornell tech</ExternalLink> for an meng in computer science.'),
   'Introduction should use the approved current-context sentence.',
 );
-assert(projectCount === 4, 'Selected projects should contain exactly four entries.');
-for (const title of ['athens', 'loom', 'work-stealing task runtime', 'vectordb']) {
+assert(projectCount === 5, 'Selected projects should contain exactly five entries.');
+for (const title of ['athens', 'loom', 'work-stealing task runtime', 'vectordb', 'kubby']) {
   assert(projectBlock.includes(`title: '${title}'`), `Selected projects should include ${title}.`);
 }
 assert(elsewhereCount === 4, 'Elsewhere should contain exactly four links.');
@@ -45,7 +45,7 @@ for (const label of ['resume', 'github', 'linkedin', 'email']) {
   assert(component.includes(`label: '${label}'`), `Elsewhere links should include ${label}.`);
 }
 assert(component.includes('<h2 id="projects-title">some projects</h2>'), 'Projects section should use the lowercase some projects label.');
-assert(component.includes('<h2 id="elsewhere-title">elsewhere</h2>'), 'Elsewhere section should use the lowercase elsewhere label.');
+assert(component.includes('<nav className="intro-links" aria-label="elsewhere">'), 'Contact links should be a labeled navigation below the introduction.');
 assert(component.includes("href: '/resume.pdf'"), 'Elsewhere should retain direct résumé PDF access.');
 assert(component.includes('href="#main-content"'), 'Page should expose a skip link to the main content.');
 assert(component.includes('tabIndex="-1"'), 'Main content should be programmatically focusable from the skip link.');

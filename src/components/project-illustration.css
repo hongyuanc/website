@@ -1,0 +1,198 @@
+.project-illustration {
+  --ease-out: cubic-bezier(.18, .76, .25, 1);
+  position: absolute;
+  top: 0;
+  left: calc(100% + 24px);
+  width: min(210px, 50vw - 376px);
+  transform: translateY(calc(var(--row-center) - 50%));
+  height: auto;
+  display: block;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 450ms var(--ease-out), opacity 80ms ease-out;
+}
+
+.project-illustration[data-leaving="true"] {
+  opacity: 0;
+}
+
+@media (width < 1080px) {
+  .projects-heading {
+    position: relative;
+  }
+
+  .project-illustration {
+    --pencil: #96968e;
+    top: 50%;
+    left: auto;
+    right: 0;
+    width: clamp(96px, 28vw, 120px);
+    transform: translateY(-50%);
+    stroke-width: 1.75;
+    transition: opacity 200ms ease-out;
+  }
+
+  .project-illustration[data-leaving="true"] {
+    transition-duration: 80ms;
+  }
+
+  .project-item[data-illustrated="true"] .project-arrow {
+    color: #b45023;
+  }
+}
+
+/* Loom */
+.project-illustration .animator-sheet {
+  animation: fan-out 640ms var(--ease-out) backwards;
+}
+
+@keyframes fan-out {
+  from { opacity: 0; transform: translateX(var(--start)); }
+  40% { opacity: 1; }
+  to { transform: translateX(0); }
+}
+
+.project-illustration .cat-hop {
+  animation: hop-across 700ms ease-in-out 660ms backwards, ink-in 200ms ease-out 370ms backwards;
+}
+
+.project-illustration .cat-pose {
+  transform-origin: 0 13px;
+  animation: jump 1050ms ease-in-out 510ms backwards;
+}
+
+.project-illustration .back-paw {
+  --reach: -5px;
+  animation: stretch 660ms ease-in-out 650ms backwards;
+}
+
+.project-illustration .front-paw {
+  --reach: 7px;
+  animation: stretch 660ms ease-in-out 650ms backwards;
+}
+
+.project-illustration .scarf {
+  animation: flutter 760ms ease-in-out 710ms backwards;
+}
+
+@keyframes hop-across {
+  from { transform: translateX(-30px); }
+  to { transform: translateX(0); }
+}
+
+@keyframes jump {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  14% { transform: scaleY(.87); animation-timing-function: cubic-bezier(.3, 0, .4, 1); }
+  46% { transform: translateY(-28px) scaleY(1); animation-timing-function: cubic-bezier(.5, 0, .8, .65); }
+  79% { transform: translateY(0) scaleY(1); }
+  86% { transform: scaleY(.88); }
+}
+
+@keyframes stretch {
+  38%, 68% { transform: translateX(var(--reach)); }
+}
+
+@keyframes flutter {
+  33% { transform: translateY(3px); }
+  68% { transform: translateY(-3px); }
+}
+
+/* Work-stealing runtime */
+.project-illustration .task {
+  animation: stack-up 400ms var(--ease-out) backwards;
+}
+
+.project-illustration .stolen-task {
+  offset-rotate: 0deg;
+  offset-distance: 100%;
+  animation: follow-route 840ms cubic-bezier(.42, 0, .58, 1) 605ms backwards,
+             land 175ms ease-out 1445ms backwards;
+}
+
+@keyframes stack-up {
+  from { opacity: 0; transform: translateY(var(--lift)); }
+  30% { opacity: 1; }
+  to { transform: translateY(0); }
+}
+
+@keyframes follow-route {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+
+@keyframes land {
+  35% { transform: translateY(2px); }
+}
+
+/* Athens */
+.project-illustration .course-page {
+  animation: stack-up 570ms var(--ease-out) backwards;
+}
+
+.project-illustration .athens-mark {
+  animation: emerge 755ms cubic-bezier(.2, .68, .22, 1) 815ms backwards;
+}
+
+@keyframes emerge {
+  from { transform: translateY(72px); }
+  to { transform: translateY(0); }
+}
+
+/* VectorDB */
+.project-illustration .vertex {
+  animation: place-node 260ms var(--ease-out) backwards;
+}
+
+@keyframes place-node {
+  from { opacity: 0; transform: scale(.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.project-illustration .query {
+  offset-distance: 100%;
+  animation: ink-in 115ms ease-out 395ms backwards, follow-route 800ms ease-in-out 480ms backwards;
+}
+
+/* Kubby */
+.project-illustration .circuit-board {
+  animation: ink-in 340ms ease-out backwards;
+}
+
+.project-illustration .chip {
+  animation: assemble 800ms ease-in-out 135ms backwards;
+}
+
+@keyframes assemble {
+  0% { opacity: 0; transform: translateY(-46px); }
+  25% { opacity: 1; }
+  85% { transform: translateY(1.5px); }
+  100% { transform: translateY(0); }
+}
+
+.project-illustration .indicator {
+  animation: light-up 225ms ease-out 1175ms backwards;
+}
+
+@keyframes light-up {
+  from { fill: var(--pencil); }
+  60% { transform: scale(1.25); }
+}
+
+/* Every scene's unanimated geometry is its resting pose. */
+.project-illustration[data-still="true"] [class] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-illustration {
+    transition: none;
+  }
+
+  .project-illustration [class] {
+    animation: none;
+  }
+}

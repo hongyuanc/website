@@ -75,8 +75,8 @@ assert(measure === 'min(640px, calc(100% - 64px))', '--measure should cap the de
 assert(css.includes('color-scheme: light'), 'Portfolio should advertise the intentional light-only color scheme.');
 assert(!css.includes('@media (prefers-color-scheme: dark)'), 'Portfolio should not add an automatic dark theme.');
 assert(body.includes('font-size: 16px') && body.includes('line-height: 1.75'), 'Body should use 16px text with a 28px line height.');
-assert(introHeading.includes('font-size: 18px'), 'Intro heading should remain a small 18px heading.');
-assert(portfolioMain.includes('padding: 128px 0 96px'), 'Desktop composition should begin with 128px top spacing.');
+assert(introHeading.includes('font-size: 24px'), 'Intro heading should establish the approved 24px desktop hierarchy.');
+assert(portfolioMain.includes('padding: 96px 0 96px'), 'Desktop composition should begin with 96px top spacing.');
 assert(css.includes('max-width: 36rem'), 'Introductory copy should retain a comfortable short measure.');
 assert(css.includes('animation: enter 500ms'), 'Major blocks should use the approved 500ms initial entry.');
 assert(reducedMotion.includes('animation: none'), 'Reduced-motion users should receive no entry animation.');
@@ -95,7 +95,7 @@ for (const banned of [
 }
 
 assert(mobile.includes('--measure: calc(100% - 48px)'), 'Mobile should use 24px side margins.');
-assert(mobile.includes('padding: 64px 0 72px'), 'Mobile composition should begin with 64px top spacing.');
+assert(mobile.includes('padding: 48px 0 72px'), 'Mobile composition should begin with 48px top spacing.');
 assert(mobile.includes('margin-top: 52px'), 'Mobile sections should use the approved compact section rhythm.');
 assert(!mobile.includes('font-size: 15px'), 'Mobile should not shrink body text below 16px.');
 

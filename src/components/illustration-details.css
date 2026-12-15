@@ -1,0 +1,21 @@
+.project-illustration {
+  --accent: #c65b29;
+  --pencil: #aeada6;
+  --edge: #e9e7df;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-illustration .trace {
+    animation: trace-line 500ms ease-in-out backwards;
+  }
+}
+
+@keyframes trace-line {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  4% { opacity: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes ink-in {
+  from { opacity: 0; }
+}
