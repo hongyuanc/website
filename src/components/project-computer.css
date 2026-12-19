@@ -11,9 +11,7 @@
   border: 0;
   border-radius: 4px;
   touch-action: manipulation;
-}
-
-.project-computer:enabled {
+  -webkit-tap-highlight-color: transparent;
   cursor: pointer;
 }
 
@@ -32,25 +30,43 @@
   stroke-linejoin: round;
 }
 
+.project-computer .wireframe,
+.project-computer[data-cube="true"] .terminal {
+  opacity: 0;
+}
+
+.project-computer[data-cube="true"] .wireframe {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .project-computer .case-details {
+  .project-computer :is(.wireframe, .terminal) {
+    transition: opacity 180ms ease-out 100ms;
+  }
+
+  .project-computer[data-cube="true"] .terminal,
+  .project-computer[data-cube="false"] .wireframe {
+    transition: opacity 100ms ease-in;
+  }
+
+  .project-computer[data-boot="starting"] .case-details {
     animation: ink-in 320ms ease-out 660ms backwards;
   }
 
-  .project-computer .keys {
+  .project-computer[data-boot="starting"] .keys {
     animation: ink-in 260ms ease-out 905ms backwards;
   }
 
-  .project-computer .glass {
+  .project-computer[data-boot="starting"] .glass {
     transform-origin: 39px 34px;
     animation: crt-start 420ms cubic-bezier(.2,.75,.2,1) 940ms backwards;
   }
 
-  .project-computer .prompt {
+  .project-computer[data-boot="starting"] .prompt {
     animation: ink-in 140ms ease-out 1300ms backwards;
   }
 
-  .project-computer .cursor {
+  .project-computer[data-boot="starting"] .cursor {
     animation: cursor-blink 880ms steps(1) 1420ms 2 backwards;
   }
 }

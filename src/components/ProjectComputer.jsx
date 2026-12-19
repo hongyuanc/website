@@ -3,7 +3,68 @@ import { useEffect, useRef, useState } from 'react';
 import { Trace } from './IllustrationDetails';
 import './project-computer.css';
 
-function Computer() {
+// Rotate the four upright edges around the vertical axis, then tilt the view.
+// The orange dot stays on the same corner as it passes behind the front face.
+function Wireframe({ turn, reducedMotion }) {
+  const position = useRef(0);
+  const [phase, setPhase] = useState(0);
+
+  useEffect(() => {
+    if (!turn) {
+      position.current = 0;
+      return;
+    }
+    if (reducedMotion) {
+      position.current = turn;
+      setPhase(turn);
+      return;
+    }
+
+    // A second tap can pick up partway through a turn.
+    const from = position.current;
+    const start = performance.now();
+    const duration = from === 0 ? 1100 : 760;
+    let frame;
+    function rotate(now) {
+      const t = Math.min(1, Math.max(0, now - start) / duration);
+      position.current = from + (turn - from) * t * t * (3 - 2 * t);
+      setPhase(position.current);
+      if (t < 1) frame = requestAnimationFrame(rotate);
+    }
+    frame = requestAnimationFrame(rotate);
+    return () => cancelAnimationFrame(frame);
+  }, [turn, reducedMotion]);
+
+  const rad = Math.PI / 180;
+  const lift = Math.min(phase, 1);
+  const yaw = (phase * 90 - 135 + lift * 38) * rad;
+  const pitch = lift * (30 + 5 * Math.cos(phase * Math.PI)) * rad;
+  const halfHeight = Math.SQRT1_2 * 8 * Math.cos(pitch);
+  const corners = [0, 1, 2, 3].map(i => {
+    const angle = yaw + i * Math.PI / 2;
+    const x = 8 * Math.sin(angle);
+    const depth = 8 * Math.cos(angle);
+    const y = depth * Math.sin(pitch);
+    return { top: [x, y - halfHeight], bottom: [x, y + halfHeight], depth };
+  });
+  const far = corners.reduce((a, b) => a.depth < b.depth ? a : b);
+  const i = corners.indexOf(far);
+  const left = corners[(i + 1) % 4];
+  const near = corners[(i + 2) % 4];
+  const right = corners[(i + 3) % 4];
+
+  return (
+    <g className="wireframe" transform="translate(39.5 34) skewY(7)" stroke="var(--canvas)" strokeWidth="1.25">
+      <path opacity=".32" d={`M${left.bottom}L${far.bottom}L${right.bottom}M${far.bottom}L${far.top}`} />
+      <path d={`M${far.top}L${left.top}L${near.top}L${right.top}Z
+                M${left.top}L${left.bottom}L${near.bottom}L${right.bottom}L${right.top}
+                M${near.top}L${near.bottom}`} />
+      <circle cx={corners[0].top[0]} cy={corners[0].top[1]} r="1.7" fill="#ef8449" stroke="none" />
+    </g>
+  );
+}
+
+function Computer({ turn, reducedMotion }) {
   return (
     <svg viewBox="0 0 96 90" aria-hidden="true" focusable="false">
       <Trace d="M16 14Q16 10.5 19 11L60 16.6Q63.5 17 63 21L62.7 62Q62.6 66 59 65.5L19 60Q15.8 59.7 16 56Z" duration={720} />
@@ -30,40 +91,57 @@ function Computer() {
       </g>
 
       <path className="glass" d="M24 24Q24.2 20 28 20.6Q40 21.8 51.5 24Q55 24.5 55 28Q56 36 55 44Q54.8 47.8 51 47Q39 46.5 28 44Q24.5 43.5 24 40Q23.4 32 24 24Z" fill="currentColor" stroke="none" />
-      <g transform="translate(29 28) skewY(7)">
+      <g className="terminal" transform="translate(29 28) skewY(7)">
         <path className="prompt" d="M0 0L3.5 3L0 6" stroke="var(--canvas)" strokeWidth="1.8" />
         <path className="cursor" d="M6 6H11" stroke="var(--accent)" strokeWidth="2" strokeLinecap="butt" />
       </g>
+      <Wireframe turn={turn} reducedMotion={reducedMotion} />
     </svg>
   );
 }
 
 export default function ProjectComputer({ reducedMotion }) {
   const button = useRef(null);
-  const [boot, setBoot] = useState(0);
+  const [boot, setBoot] = useState('waiting');
+  const [turn, setTurn] = useState(0);
 
   useEffect(() => {
-    if (boot || reducedMotion) return;
+    if (reducedMotion) {
+      setBoot('ready');
+      return;
+    }
+    if (boot !== 'waiting') return;
     const entry = new IntersectionObserver(([item]) => {
       if (item.intersectionRatio < 0.6) return;
       entry.disconnect();
-      setBoot(1);
+      setBoot('starting');
     }, { threshold: 0.6 });
     entry.observe(button.current);
     return () => entry.disconnect();
   }, [boot, reducedMotion]);
+
+  useEffect(() => {
+    if (!turn) return;
+    const timer = setTimeout(() => setTurn(0), 4200);
+    return () => clearTimeout(timer);
+  }, [turn]);
+
+  function turnCube() {
+    setBoot('ready');
+    setTurn(value => value + 1);
+  }
 
   return (
     <button
       ref={button}
       type="button"
       className="project-computer"
-      aria-label="Replay computer startup"
-      aria-hidden={reducedMotion}
-      disabled={reducedMotion}
-      onClick={() => setBoot(value => value + 1)}
+      data-boot={boot}
+      data-cube={turn > 0}
+      aria-label={turn ? 'Rotate wireframe cube' : 'Show wireframe cube on computer'}
+      onClick={turnCube}
     >
-      {(boot > 0 || reducedMotion) && <Computer key={boot} />}
+      {boot !== 'waiting' && <Computer turn={turn} reducedMotion={reducedMotion} />}
     </button>
   );
 }
